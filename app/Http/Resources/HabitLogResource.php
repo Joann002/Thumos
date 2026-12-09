@@ -9,15 +9,16 @@ class HabitLogResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
             'habit_id' => $this->habit_id,
-            'date' => $this->date->format('Y-m-d'),
-            'completed' => $this->completed,
-            'created_at' => $this->created_at->toISOString(),
+            'completed_at' => $this->completed_at->toIso8601String(),
+            'notes' => $this->notes,
         ];
     }
 }
