@@ -1,14 +1,21 @@
 /**
- * Validate email format
+ * Validation utility functions
  */
-export function isValidEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
+
+export function isEmail(value) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(value);
 }
 
-/**
- * Validate required field
- */
+export function isUrl(value) {
+    try {
+        new URL(value);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 export function isRequired(value) {
     if (typeof value === 'string') {
         return value.trim().length > 0;
@@ -16,63 +23,23 @@ export function isRequired(value) {
     return value !== null && value !== undefined;
 }
 
-/**
- * Validate minimum length
- */
 export function minLength(value, min) {
-    return value && value.length >= min;
+    return value.length >= min;
 }
 
-/**
- * Validate maximum length
- */
 export function maxLength(value, max) {
-    return !value || value.length <= max;
+    return value.length <= max;
 }
 
-/**
- * Validate URL format
- */
-export function isValidUrl(url) {
-    try {
-        new URL(url);
-        return true;
-    } catch {
-        return false;
-    }
+export function isNumber(value) {
+    return !isNaN(parseFloat(value)) && isFinite(value);
 }
 
-/**
- * Validate date format (YYYY-MM-DD)
- */
-export function isValidDate(dateString) {
-    const regex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!regex.test(dateString)) return false;
-
-    const date = new Date(dateString);
-    return date instanceof Date && !isNaN(date);
+export function isInteger(value) {
+    return Number.isInteger(Number(value));
 }
 
-/**
- * Validate hex color
- */
-export function isValidHexColor(color) {
-    const regex = /^#[0-9A-Fa-f]{6}$/;
-    return regex.test(color);
-}
-
-/**
- * Run multiple validators
- */
-export function validate(value, validators) {
-    const errors = [];
-
-    for (const validator of validators) {
-        const result = validator(value);
-        if (result !== true) {
-            errors.push(result);
-        }
-    }
-
-    return errors.length === 0 ? true : errors;
+export function inRange(value, min, max) {
+    const num = Number(value);
+    return num >= min && num <= max;
 }
