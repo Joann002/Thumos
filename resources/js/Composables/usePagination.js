@@ -2,12 +2,15 @@ import { ref, computed } from 'vue';
 
 export function usePagination(items, itemsPerPage = 10) {
     const currentPage = ref(1);
+    const perPage = ref(itemsPerPage);
 
-    const totalPages = computed(() => Math.ceil(items.value.length / itemsPerPage));
+    const totalPages = computed(() => {
+        return Math.ceil(items.value.length / perPage.value);
+    });
 
     const paginatedItems = computed(() => {
-        const start = (currentPage.value - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
+        const start = (currentPage.value - 1) * perPage.value;
+        const end = start + perPage.value;
         return items.value.slice(start, end);
     });
 
@@ -18,28 +21,25 @@ export function usePagination(items, itemsPerPage = 10) {
     };
 
     const nextPage = () => {
-        if (currentPage.value < totalPages.value) {
-            currentPage.value++;
-        }
+        goToPage(currentPage.value + 1);
     };
 
-    const prevPage = () => {
-        if (currentPage.value > 1) {
-            currentPage.value--;
-        }
+    const previousPage = () => {
+        goToPage(currentPage.value - 1);
     };
 
-    const hasNextPage = computed(() => currentPage.value < totalPages.value);
-    const hasPrevPage = computed(() => currentPage.value > 1);
+    const hasNext = computed(() => currentPage.value < totalPages.value);
+    const hasPrevious = computed(() => currentPage.value > 1);
 
     return {
         currentPage,
+        perPage,
         totalPages,
         paginatedItems,
         goToPage,
         nextPage,
-        prevPage,
-        hasNextPage,
-        hasPrevPage,
+        previousPage,
+        hasNext,
+        hasPrevious,
     };
 }
