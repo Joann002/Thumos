@@ -1,21 +1,17 @@
 import { onMounted, onUnmounted } from 'vue';
 
 export function useClickOutside(elementRef, callback) {
-    const handleClickOutside = (event) => {
+    const handleClick = (event) => {
         if (elementRef.value && !elementRef.value.contains(event.target)) {
             callback(event);
         }
     };
 
     onMounted(() => {
-        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('click', handleClick);
     });
 
     onUnmounted(() => {
-        document.removeEventListener('mousedown', handleClickOutside);
+        document.removeEventListener('click', handleClick);
     });
-
-    return {
-        handleClickOutside,
-    };
 }
