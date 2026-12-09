@@ -1,61 +1,46 @@
 <template>
     <div class="search-input">
-        <div class="search-input__wrapper">
-            <svg class="search-input__icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M9 17A8 8 0 1 0 9 1a8 8 0 0 0 0 16zM19 19l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <svg class="search-input__icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input
+            type="text"
+            :value="modelValue"
+            @input="$emit('update:modelValue', $event.target.value)"
+            :placeholder="placeholder"
+            class="search-input__field"
+        />
+        <button
+            v-if="modelValue"
+            type="button"
+            @click="$emit('update:modelValue', '')"
+            class="search-input__clear"
+        >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
-            <input
-                v-model="searchQuery"
-                type="text"
-                class="search-input__field"
-                :placeholder="placeholder"
-                @input="handleInput"
-            />
-            <button
-                v-if="searchQuery"
-                type="button"
-                class="search-input__clear"
-                @click="clear"
-            >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-            </button>
-        </div>
+        </button>
     </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { debounce } from '../Composables/useDebounce';
-
-const props = defineProps({
+defineProps({
+    modelValue: {
+        type: String,
+        default: '',
+    },
     placeholder: {
         type: String,
-        default: 'Rechercher...',
-    },
-    delay: {
-        type: Number,
-        default: 300,
+        default: 'Search...',
     },
 });
 
-const emit = defineEmits(['search', 'clear']);
-
-const searchQuery = ref('');
-
-const handleInput = debounce(() => {
-    emit('search', searchQuery.value);
-}, props.delay);
-
-const clear = () => {
-    searchQuery.value = '';
-    emit('clear');
-};
+defineEmits(['update:modelValue']);
 </script>
 
 <style scoped>
-.search-input__wrapper {
+.search-input {
     position: relative;
     display: flex;
     align-items: center;
@@ -63,18 +48,19 @@ const clear = () => {
 
 .search-input__icon {
     position: absolute;
-    left: 0.75rem;
-    color: var(--muted);
+    left: 1rem;
+    color: var(--text-soft);
+    pointer-events: none;
 }
 
 .search-input__field {
     width: 100%;
-    padding: 0.65rem 2.5rem 0.65rem 2.75rem;
+    padding: 0.75rem 3rem 0.75rem 3rem;
+    background: var(--surface-1);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
+    border-radius: var(--radius);
     color: var(--text);
-    font-family: inherit;
+    font-size: 0.95rem;
     transition: border-color 0.15s ease;
 }
 
@@ -85,21 +71,18 @@ const clear = () => {
 
 .search-input__clear {
     position: absolute;
-    right: 0.5rem;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
+    right: 0.75rem;
+    padding: 0.25rem;
+    background: none;
     border: none;
-    background: transparent;
-    color: var(--muted);
+    color: var(--text-soft);
     cursor: pointer;
     border-radius: 4px;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: all 0.15s ease;
 }
 
 .search-input__clear:hover {
-    background: var(--surface-hover);
+    background: var(--surface-2);
     color: var(--text);
 }
 </style>

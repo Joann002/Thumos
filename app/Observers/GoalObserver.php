@@ -2,19 +2,35 @@
 
 namespace App\Observers;
 
-use App\Events\GoalCompleted;
 use App\Models\Goal;
 
 class GoalObserver
 {
     /**
-     * Handle the Goal "updating" event.
+     * Handle the Goal "created" event.
      */
-    public function updating(Goal $goal): void
+    public function created(Goal $goal): void
     {
-        // Check if status changed to completed
-        if ($goal->isDirty('status') && $goal->status === 'completed') {
-            event(new GoalCompleted($goal));
+        // Set default status if not provided
+        if (!$goal->status) {
+            $goal->status = 'active';
+        }
+    }
+
+    /**
+     * Handle the Goal "updated" event.
+     */
+    public function updated(Goal $goal): void
+    {
+        // Auto-complete goal if all tasks are completed
+        if ($goal->tasks()->exists()) {
+            $totalTasks = $goal->tasks()->count();
+            $completedTasks = $goal->tasks()->where('completed', true)->count();
+
+            if ($totalTasks > 0 && $totalTasks === $completedTasks && $goal->status !== 'completed') {
+                $goal->status = 'completed';
+                $goal->saveQuietly();
+            }
         }
     }
 }
