@@ -3,73 +3,57 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Habit;
-use App\Services\StreakCalculator;
+use App\Http\Resources\HabitResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class HabitApiController extends Controller
 {
-    public function __construct(private StreakCalculator $streakCalculator)
-    {
-    }
-
     /**
-     * Get all habits for the authenticated user with stats
+     * Get all habits for authenticated user
      */
     public function index(Request $request): JsonResponse
     {
         $habits = $request->user()
             ->habits()
             ->with('logs')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($habit) {
-                return [
-                    'id' => $habit->id,
-                    'name' => $habit->name,
-                    'frequency' => $habit->frequency,
-                    'days_of_week' => $habit->days_of_week,
-                    'color' => $habit->color,
-                    'current_streak' => $this->streakCalculator->current($habit),
-                    'longest_streak' => $this->streakCalculator->longest($habit),
-                    'total_completions' => $this->streakCalculator->totalCompletions($habit),
-                    'completion_rate' => $habit->getCompletionRate(30),
-                    'completed_today' => $habit->logs()
-                        ->whereDate('date', Carbon::today())
-                        ->where('completed', true)
-                        ->exists(),
-                ];
-            });
+            ->get();
 
-        return response()->json(['habits' => $habits]);
+        return response()->json([
+            'habits' => HabitResource::collection($habits),
+        ]);
     }
 
     /**
-     * Get habit details with extended statistics
+     * Get a single habit
      */
-    public function show(Request $request, Habit $habit): JsonResponse
+    public function show(Request $request, int $id): JsonResponse
     {
-        if ($habit->user_id !== $request->user()->id) {
-            abort(403);
-        }
+        $habit = $request->user()
+            ->habits()
+            ->with('logs')
+            ->findOrFail($id);
 
         return response()->json([
-            'habit' => [
-                'id' => $habit->id,
-                'name' => $habit->name,
-                'frequency' => $habit->frequency,
-                'days_of_week' => $habit->days_of_week,
-                'color' => $habit->color,
-                'current_streak' => $this->streakCalculator->current($habit),
-                'longest_streak' => $this->streakCalculator->longest($habit),
-                'total_completions' => $this->streakCalculator->totalCompletions($habit),
-                'streak_breaks' => $this->streakCalculator->streakBreaks($habit),
-                'completion_rate_7d' => $habit->getCompletionRate(7),
-                'completion_rate_30d' => $habit->getCompletionRate(30),
-                'completion_rate_90d' => $habit->getCompletionRate(90),
-            ],
+            'habit' => new HabitResource($habit),
+        ]);
+    }
+
+    /**
+     * Get habit statistics
+     */
+    public function statistics(Request $request, int $id): JsonResponse
+    {
+        $habit = $request->user()
+            ->habits()
+            ->findOrFail($id);
+
+        return response()->json([
+            'current_streak' => $habit->current_streak,
+            'longest_streak' => $habit->longest_streak,
+            'total_completions' => $habit->total_completions,
+            'completion_rate' => $habit->logs()->count() / 
+                max(1, $habit->created_at->diffInDays(now())),
         ]);
     }
 }
