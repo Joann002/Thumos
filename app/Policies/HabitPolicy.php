@@ -8,7 +8,7 @@ use App\Models\User;
 class HabitPolicy
 {
     /**
-     * Determine if the user can view the habit.
+     * Determine whether the user can view the model.
      */
     public function view(User $user, Habit $habit): bool
     {
@@ -16,7 +16,7 @@ class HabitPolicy
     }
 
     /**
-     * Determine if the user can update the habit.
+     * Determine whether the user can update the model.
      */
     public function update(User $user, Habit $habit): bool
     {
@@ -24,7 +24,7 @@ class HabitPolicy
     }
 
     /**
-     * Determine if the user can delete the habit.
+     * Determine whether the user can delete the model.
      */
     public function delete(User $user, Habit $habit): bool
     {
