@@ -9,19 +9,24 @@ class HabitResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'frequency' => $this->frequency,
-            'days_of_week' => $this->days_of_week,
+            'description' => $this->description,
+            'icon' => $this->icon,
             'color' => $this->color,
-            'completion_rate' => $this->getCompletionRate(30),
+            'frequency' => $this->frequency,
+            'reminder_time' => $this->reminder_time,
+            'current_streak' => $this->current_streak,
+            'longest_streak' => $this->longest_streak,
+            'total_completions' => $this->total_completions,
+            'created_at' => $this->created_at->toIso8601String(),
             'logs' => HabitLogResource::collection($this->whenLoaded('logs')),
-            'created_at' => $this->created_at->toISOString(),
-            'updated_at' => $this->updated_at->toISOString(),
         ];
     }
 }
