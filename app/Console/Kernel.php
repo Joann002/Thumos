@@ -12,20 +12,19 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Send daily habit reminders at 7 PM
-        $schedule->command('app:send-habit-reminders')
-            ->dailyAt('19:00')
-            ->withoutOverlapping();
+        // Send habit reminders daily
+        $schedule->command('habits:send-reminders')
+            ->everyMinute();
 
-        // Generate weekly reports every Monday at 9 AM
-        $schedule->command('app:generate-weekly-report')
-            ->weeklyOn(1, '9:00')
-            ->withoutOverlapping();
+        // Generate weekly reports
+        $schedule->command('report:generate')
+            ->weekly()
+            ->sundays()
+            ->at('20:00');
 
-        // Cleanup old logs every month
-        $schedule->command('app:cleanup-old-logs --days=90')
-            ->monthly()
-            ->withoutOverlapping();
+        // Clean old logs monthly
+        $schedule->command('logs:clean --days=90')
+            ->monthly();
     }
 
     /**
