@@ -2,55 +2,45 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Log;
+use App\Models\User;
+use App\Notifications\DailyHabitReminder;
+use Illuminate\Support\Carbon;
 
 class NotificationService
 {
     /**
-     * Send notification to user
+     * Send habit reminders to users
      */
-    public function notify(int $userId, string $type, string $message, array $data = []): void
+    public function sendHabitReminders(): int
     {
-        Log::info('Notification sent', [
-            'user_id' => $userId,
-            'type' => $type,
-            'message' => $message,
-            'data' => $data,
-        ]);
+        $now = Carbon::now()->format('H:i');
+        $count = 0;
 
-        // TODO: Implement actual notification system
-        // Could use database notifications, Pusher, etc.
+        $users = User::whereHas('habits', function ($query) use ($now) {
+            $query->where('reminder_time', $now);
+        })->with('habits')->get();
+
+        foreach ($users as $user) {
+            $habits = $user->habits()
+                ->where('reminder_time', $now)
+                ->get();
+
+            if ($habits->isNotEmpty()) {
+                $user->notify(new DailyHabitReminder($habits));
+                $count++;
+            }
+        }
+
+        return $count;
     }
 
     /**
-     * Send success notification
+     * Check if user has pending reminders
      */
-    public function success(int $userId, string $message, array $data = []): void
+    public function hasPendingReminders(User $user): bool
     {
-        $this->notify($userId, 'success', $message, $data);
-    }
-
-    /**
-     * Send error notification
-     */
-    public function error(int $userId, string $message, array $data = []): void
-    {
-        $this->notify($userId, 'error', $message, $data);
-    }
-
-    /**
-     * Send info notification
-     */
-    public function info(int $userId, string $message, array $data = []): void
-    {
-        $this->notify($userId, 'info', $message, $data);
-    }
-
-    /**
-     * Send warning notification
-     */
-    public function warning(int $userId, string $message, array $data = []): void
-    {
-        $this->notify($userId, 'warning', $message, $data);
+        return $user->habits()
+            ->whereNotNull('reminder_time')
+            ->exists();
     }
 }

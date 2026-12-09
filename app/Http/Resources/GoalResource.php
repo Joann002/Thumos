@@ -9,6 +9,8 @@ class GoalResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
@@ -16,14 +18,13 @@ class GoalResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
-            'category' => $this->category,
             'target_date' => $this->target_date?->format('Y-m-d'),
             'status' => $this->status,
-            'progress' => $this->getProgressPercentage(),
-            'is_overdue' => $this->isOverdue(),
+            'icon' => $this->icon,
+            'color' => $this->color,
+            'progress_percentage' => $this->progress_percentage,
+            'created_at' => $this->created_at->toIso8601String(),
             'tasks' => GoalTaskResource::collection($this->whenLoaded('tasks')),
-            'created_at' => $this->created_at->toISOString(),
-            'updated_at' => $this->updated_at->toISOString(),
         ];
     }
 }

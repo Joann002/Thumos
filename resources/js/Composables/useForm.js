@@ -1,8 +1,8 @@
 import { reactive, computed } from 'vue';
 
-export function useForm(initialData = {}) {
+export function useForm(initialValues = {}) {
     const form = reactive({
-        data: { ...initialData },
+        ...initialValues,
         errors: {},
         processing: false,
         isDirty: false,
@@ -23,15 +23,16 @@ export function useForm(initialData = {}) {
     };
 
     const reset = () => {
-        form.data = { ...initialData };
+        Object.keys(initialValues).forEach((key) => {
+            form[key] = initialValues[key];
+        });
         form.errors = {};
+        form.processing = false;
         form.isDirty = false;
     };
 
-    const setData = (field, value) => {
-        form.data[field] = value;
-        form.isDirty = true;
-        clearError(field);
+    const setErrors = (errors) => {
+        form.errors = errors;
     };
 
     return {
@@ -40,7 +41,7 @@ export function useForm(initialData = {}) {
         setError,
         clearError,
         clearErrors,
+        setErrors,
         reset,
-        setData,
     };
 }

@@ -1,40 +1,34 @@
 import { onMounted, onUnmounted } from 'vue';
 
-export function useKeyboard(keyBindings) {
-    const handleKeydown = (event) => {
-        const key = event.key.toLowerCase();
-        const ctrl = event.ctrlKey || event.metaKey;
-        const shift = event.shiftKey;
-        const alt = event.altKey;
+export function useKeyboard(key, handler, options = {}) {
+    const { ctrl = false, shift = false, alt = false } = options;
 
-        Object.entries(keyBindings).forEach(([binding, callback]) => {
-            const parts = binding.toLowerCase().split('+');
-            const bindingKey = parts[parts.length - 1];
-            const needsCtrl = parts.includes('ctrl') || parts.includes('cmd');
-            const needsShift = parts.includes('shift');
-            const needsAlt = parts.includes('alt');
+    const onKeyDown = (event) => {
+        const matches =
+            event.key.toLowerCase() === key.toLowerCase() &&
+            (!ctrl || event.ctrlKey) &&
+            (!shift || event.shiftKey) &&
+            (!alt || event.altKey);
 
-            if (
-                key === bindingKey &&
-                ctrl === needsCtrl &&
-                shift === needsShift &&
-                alt === needsAlt
-            ) {
-                event.preventDefault();
-                callback(event);
-            }
-        });
+        if (matches) {
+            event.preventDefault();
+            handler(event);
+        }
     };
 
     onMounted(() => {
-        window.addEventListener('keydown', handleKeydown);
+        window.addEventListener('keydown', onKeyDown);
     });
 
     onUnmounted(() => {
-        window.removeEventListener('keydown', handleKeydown);
+        window.removeEventListener('keydown', onKeyDown);
     });
+}
 
-    return {
-        handleKeydown,
-    };
+export function useEscape(handler) {
+    useKeyboard('Escape', handler);
+}
+
+export function useEnter(handler) {
+    useKeyboard('Enter', handler);
 }

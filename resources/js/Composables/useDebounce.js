@@ -2,13 +2,10 @@ import { ref, watch } from 'vue';
 
 export function useDebounce(value, delay = 300) {
     const debouncedValue = ref(value.value);
-    let timeout = null;
+    let timeout;
 
     watch(value, (newValue) => {
-        if (timeout) {
-            clearTimeout(timeout);
-        }
-
+        clearTimeout(timeout);
         timeout = setTimeout(() => {
             debouncedValue.value = newValue;
         }, delay);
@@ -17,16 +14,13 @@ export function useDebounce(value, delay = 300) {
     return debouncedValue;
 }
 
-export function debounce(fn, delay = 300) {
-    let timeout = null;
+export function useDebounceFn(fn, delay = 300) {
+    let timeout;
 
-    return function (...args) {
-        if (timeout) {
-            clearTimeout(timeout);
-        }
-
+    return (...args) => {
+        clearTimeout(timeout);
         timeout = setTimeout(() => {
-            fn.apply(this, args);
+            fn(...args);
         }, delay);
     };
 }

@@ -1,8 +1,8 @@
-import { ref, watch, onMounted } from 'vue';
-
-const theme = ref('dark');
+import { ref, watch } from 'vue';
 
 export function useTheme() {
+    const theme = ref(localStorage.getItem('theme') || 'light');
+
     const setTheme = (newTheme) => {
         theme.value = newTheme;
         document.documentElement.setAttribute('data-theme', newTheme);
@@ -10,25 +10,23 @@ export function useTheme() {
     };
 
     const toggleTheme = () => {
-        const newTheme = theme.value === 'dark' ? 'light' : 'dark';
+        const newTheme = theme.value === 'light' ? 'dark' : 'light';
         setTheme(newTheme);
     };
 
-    const initTheme = () => {
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
-        setTheme(initialTheme);
-    };
+    // Apply theme on mount
+    if (theme.value) {
+        document.documentElement.setAttribute('data-theme', theme.value);
+    }
 
-    onMounted(() => {
-        initTheme();
+    watch(theme, (newTheme) => {
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
     });
 
     return {
         theme,
         setTheme,
         toggleTheme,
-        initTheme,
     };
 }

@@ -8,7 +8,7 @@ use App\Models\User;
 class JournalEntryPolicy
 {
     /**
-     * Determine if the user can view the journal entry.
+     * Determine whether the user can view the model.
      */
     public function view(User $user, JournalEntry $entry): bool
     {
@@ -16,7 +16,7 @@ class JournalEntryPolicy
     }
 
     /**
-     * Determine if the user can update the journal entry.
+     * Determine whether the user can update the model.
      */
     public function update(User $user, JournalEntry $entry): bool
     {
@@ -24,7 +24,7 @@ class JournalEntryPolicy
     }
 
     /**
-     * Determine if the user can delete the journal entry.
+     * Determine whether the user can delete the model.
      */
     public function delete(User $user, JournalEntry $entry): bool
     {

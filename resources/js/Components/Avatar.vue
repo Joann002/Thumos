@@ -1,6 +1,6 @@
 <template>
-    <div :class="['avatar', sizeClass]" :style="{ backgroundColor: color }">
-        <img v-if="src" :src="src" :alt="name" class="avatar__image" />
+    <div :class="['avatar', sizeClass]">
+        <img v-if="src" :src="src" :alt="alt" class="avatar__image" />
         <span v-else class="avatar__initials">{{ initials }}</span>
     </div>
 </template>
@@ -9,43 +9,48 @@
 import { computed } from 'vue';
 
 const props = defineProps({
-    name: {
-        type: String,
-        required: true,
-    },
     src: {
         type: String,
         default: null,
+    },
+    alt: {
+        type: String,
+        default: 'Avatar',
+    },
+    name: {
+        type: String,
+        default: '',
     },
     size: {
         type: String,
         default: 'md',
         validator: (value) => ['sm', 'md', 'lg', 'xl'].includes(value),
     },
-    color: {
-        type: String,
-        default: 'var(--primary-soft)',
-    },
-});
-
-const initials = computed(() => {
-    const words = props.name.trim().split(' ');
-    if (words.length >= 2) {
-        return (words[0][0] + words[1][0]).toUpperCase();
-    }
-    return props.name.substring(0, 2).toUpperCase();
 });
 
 const sizeClass = computed(() => `avatar--${props.size}`);
+
+const initials = computed(() => {
+    if (!props.name) return '?';
+    return props.name
+        .split(' ')
+        .map((word) => word[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+});
 </script>
 
 <style scoped>
 .avatar {
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
     overflow: hidden;
-    flex-shrink: 0;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
 }
 
 .avatar--sm {
@@ -79,7 +84,6 @@ const sizeClass = computed(() => `avatar--${props.size}`);
 }
 
 .avatar__initials {
-    color: var(--primary);
-    font-weight: 700;
+    user-select: none;
 }
 </style>

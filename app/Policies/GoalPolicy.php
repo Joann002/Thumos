@@ -8,7 +8,7 @@ use App\Models\User;
 class GoalPolicy
 {
     /**
-     * Determine if the user can view the goal.
+     * Determine whether the user can view the model.
      */
     public function view(User $user, Goal $goal): bool
     {
@@ -16,7 +16,7 @@ class GoalPolicy
     }
 
     /**
-     * Determine if the user can update the goal.
+     * Determine whether the user can update the model.
      */
     public function update(User $user, Goal $goal): bool
     {
@@ -24,7 +24,7 @@ class GoalPolicy
     }
 
     /**
-     * Determine if the user can delete the goal.
+     * Determine whether the user can delete the model.
      */
     public function delete(User $user, Goal $goal): bool
     {

@@ -2,13 +2,12 @@
     <div class="tabs">
         <div class="tabs__header">
             <button
-                v-for="tab in tabs"
-                :key="tab.value"
-                type="button"
-                :class="['tabs__button', { 'tabs__button--active': modelValue === tab.value }]"
-                @click="emit('update:modelValue', tab.value)"
+                v-for="(tab, index) in tabs"
+                :key="index"
+                :class="['tabs__button', { 'tabs__button--active': modelValue === index }]"
+                @click="$emit('update:modelValue', index)"
             >
-                {{ tab.label }}
+                {{ tab }}
             </button>
         </div>
         <div class="tabs__content">
@@ -24,40 +23,49 @@ defineProps({
         required: true,
     },
     modelValue: {
-        type: String,
-        required: true,
+        type: Number,
+        default: 0,
     },
 });
 
-const emit = defineEmits(['update:modelValue']);
+defineEmits(['update:modelValue']);
 </script>
 
 <style scoped>
 .tabs__header {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.5rem;
     border-bottom: 2px solid var(--border);
     margin-bottom: 1.5rem;
 }
 
 .tabs__button {
-    padding: 0.75rem 1rem;
-    background: transparent;
+    padding: 0.75rem 1.5rem;
+    background: none;
     border: none;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -2px;
-    color: var(--muted);
+    color: var(--text-soft);
+    font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    position: relative;
+    transition: color 0.2s ease;
 }
 
 .tabs__button:hover {
-    color: var(--text-soft);
+    color: var(--text);
 }
 
 .tabs__button--active {
     color: var(--primary);
-    border-bottom-color: var(--primary);
+}
+
+.tabs__button--active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--primary);
 }
 </style>
