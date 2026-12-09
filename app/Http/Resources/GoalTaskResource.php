@@ -9,6 +9,8 @@ class GoalTaskResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
@@ -16,10 +18,10 @@ class GoalTaskResource extends JsonResource
             'id' => $this->id,
             'goal_id' => $this->goal_id,
             'title' => $this->title,
-            'done' => $this->done,
+            'completed' => $this->completed,
+            'completed_at' => $this->completed_at?->toIso8601String(),
             'order' => $this->order,
-            'created_at' => $this->created_at->toISOString(),
-            'updated_at' => $this->updated_at->toISOString(),
+            'created_at' => $this->created_at->toIso8601String(),
         ];
     }
 }
