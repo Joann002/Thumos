@@ -1,9 +1,5 @@
 <template>
-    <component 
-        :is="componentType" 
-        :href="href"
-        :class="['card', { 'card--link': isLink, 'card--compact': compact }]"
-    >
+    <div :class="['card', { 'card--hoverable': hoverable }]">
         <div v-if="$slots.header" class="card__header">
             <slot name="header" />
         </div>
@@ -13,46 +9,48 @@
         <div v-if="$slots.footer" class="card__footer">
             <slot name="footer" />
         </div>
-    </component>
+    </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
-
-const props = defineProps({
-    href: {
-        type: String,
-        default: null,
-    },
-    compact: {
+defineProps({
+    hoverable: {
         type: Boolean,
         default: false,
     },
 });
-
-const isLink = computed(() => !!props.href);
-const componentType = computed(() => props.href ? Link : 'div');
 </script>
 
 <style scoped>
-.card--compact {
-    padding: 0.875rem;
+.card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.card--hoverable {
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.card--hoverable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .card__header {
-    margin-bottom: 1rem;
-    padding-bottom: 1rem;
+    padding: 1.25rem 1.5rem;
     border-bottom: 1px solid var(--border);
 }
 
 .card__body {
-    flex: 1;
+    padding: 1.5rem;
 }
 
 .card__footer {
-    margin-top: 1rem;
-    padding-top: 1rem;
+    padding: 1.25rem 1.5rem;
     border-top: 1px solid var(--border);
+    background: var(--surface-0);
 }
 </style>
