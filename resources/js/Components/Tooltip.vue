@@ -1,9 +1,9 @@
 <template>
-    <div class="tooltip-wrapper" @mouseenter="show" @mouseleave="hide">
+    <div class="tooltip-wrapper" @mouseenter="show = true" @mouseleave="show = false">
         <slot />
         <Transition name="tooltip">
-            <div v-if="isVisible" :class="['tooltip', positionClass]">
-                {{ text }}
+            <div v-if="show && content" :class="['tooltip', positionClass]">
+                {{ content }}
             </div>
         </Transition>
     </div>
@@ -13,7 +13,7 @@
 import { ref, computed } from 'vue';
 
 const props = defineProps({
-    text: {
+    content: {
         type: String,
         required: true,
     },
@@ -24,17 +24,8 @@ const props = defineProps({
     },
 });
 
-const isVisible = ref(false);
-
+const show = ref(false);
 const positionClass = computed(() => `tooltip--${props.position}`);
-
-const show = () => {
-    isVisible.value = true;
-};
-
-const hide = () => {
-    isVisible.value = false;
-};
 </script>
 
 <style scoped>
@@ -45,15 +36,14 @@ const hide = () => {
 
 .tooltip {
     position: absolute;
-    background: var(--surface-2);
+    background: var(--surface-3);
     color: var(--text);
     padding: 0.5rem 0.75rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.85rem;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
     white-space: nowrap;
-    z-index: 100;
-    box-shadow: var(--shadow);
-    pointer-events: none;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .tooltip--top {
