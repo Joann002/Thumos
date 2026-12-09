@@ -1,21 +1,12 @@
 <template>
     <div class="dropdown" ref="dropdownRef">
-        <button 
-            type="button"
-            class="dropdown__trigger"
-            @click="toggle"
-            :aria-expanded="isOpen"
-        >
+        <button type="button" class="dropdown__trigger" @click="toggle">
             <slot name="trigger">
-                <span>Options</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
+                <span>{{ label }}</span>
             </slot>
         </button>
-
         <Transition name="dropdown">
-            <div v-if="isOpen" class="dropdown__menu" :class="alignmentClass">
+            <div v-if="isOpen" class="dropdown__menu">
                 <slot />
             </div>
         </Transition>
@@ -23,32 +14,25 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 
-const props = defineProps({
-    align: {
+defineProps({
+    label: {
         type: String,
-        default: 'left',
-        validator: (value) => ['left', 'right'].includes(value),
+        default: 'Options',
     },
 });
 
 const isOpen = ref(false);
 const dropdownRef = ref(null);
 
-const alignmentClass = computed(() => `dropdown__menu--${props.align}`);
-
 const toggle = () => {
     isOpen.value = !isOpen.value;
 };
 
-const close = () => {
-    isOpen.value = false;
-};
-
 const handleClickOutside = (event) => {
     if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
-        close();
+        isOpen.value = false;
     }
 };
 
@@ -59,8 +43,6 @@ onMounted(() => {
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
 });
-
-defineExpose({ close });
 </script>
 
 <style scoped>
@@ -70,50 +52,40 @@ defineExpose({ close });
 }
 
 .dropdown__trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: transparent;
+    padding: 0.5rem 1rem;
+    background: var(--surface-1);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
     color: var(--text);
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: all 0.15s ease;
 }
 
 .dropdown__trigger:hover {
-    background: var(--surface-hover);
+    background: var(--surface-2);
 }
 
 .dropdown__menu {
     position: absolute;
     top: calc(100% + 0.5rem);
+    left: 0;
     min-width: 200px;
-    background: var(--surface);
+    background: var(--surface-1);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 0.5rem;
-    z-index: 50;
-}
-
-.dropdown__menu--left {
-    left: 0;
-}
-
-.dropdown__menu--right {
-    right: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    overflow: hidden;
 }
 
 .dropdown-enter-active,
 .dropdown-leave-active {
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .dropdown-enter-from,
 .dropdown-leave-to {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-10px);
 }
 </style>
