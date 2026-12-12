@@ -2,34 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ExportService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Response;
 
 class ExportController extends Controller
 {
+    public function __construct(
+        private ExportService $exportService
+    ) {}
+
     /**
-     * Export user data as JSON
+     * Export user data
      */
-    public function exportJson(Request $request)
+    public function export(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $data = $this->exportService->exportUserData($request->user());
 
-        $data = [
-            'user' => [
-                'name' => $user->name,
-                'email' => $user->email,
-            ],
-            'goals' => $user->goals()->with('tasks')->get(),
-            'habits' => $user->habits()->with('logs')->get(),
-            'journal_entries' => $user->journalEntries()->get(),
-            'exported_at' => now()->toISOString(),
-        ];
-
-        $fileName = 'thumos_export_' . now()->format('Y-m-d_His') . '.json';
-
-        return Response::json($data, 200, [
-            'Content-Type' => 'application/json',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-        ], JSON_PRETTY_PRINT);
+        return response()->json($data)
+            ->header('Content-Disposition', 'attachment; filename="thumos-export.json"');
     }
 }
