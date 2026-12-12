@@ -16,6 +16,5 @@ class GoalCompleted
      */
     public function __construct(
         public Goal $goal
-    ) {
-    }
+    ) {}
 }
