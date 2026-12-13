@@ -18,7 +18,14 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'created_at' => $this->created_at->toIso8601String(),
+            'email_verified_at' => $this->email_verified_at,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'stats' => [
+                'habits_count' => $this->whenLoaded('habits', fn() => $this->habits->count()),
+                'goals_count' => $this->whenLoaded('goals', fn() => $this->goals->count()),
+                'journal_entries_count' => $this->whenLoaded('journalEntries', fn() => $this->journalEntries->count()),
+            ],
         ];
     }
 }
