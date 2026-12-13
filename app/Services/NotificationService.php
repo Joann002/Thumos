@@ -4,25 +4,26 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Notifications\DailyHabitReminder;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
 
 class NotificationService
 {
     /**
-     * Send habit reminders to users
+     * Send habit reminders to all users
      */
     public function sendHabitReminders(): int
     {
-        $now = Carbon::now()->format('H:i');
-        $count = 0;
+        $users = User::whereHas('habits', function ($query) {
+            $query->where('is_active', true)
+                  ->whereNotNull('reminder_time');
+        })->get();
 
-        $users = User::whereHas('habits', function ($query) use ($now) {
-            $query->where('reminder_time', $now);
-        })->with('habits')->get();
+        $count = 0;
 
         foreach ($users as $user) {
             $habits = $user->habits()
-                ->where('reminder_time', $now)
+                ->where('is_active', true)
+                ->whereNotNull('reminder_time')
                 ->get();
 
             if ($habits->isNotEmpty()) {
@@ -35,12 +36,20 @@ class NotificationService
     }
 
     /**
-     * Check if user has pending reminders
+     * Send custom notification to user
      */
-    public function hasPendingReminders(User $user): bool
+    public function sendCustomNotification(User $user, string $title, string $message): void
     {
-        return $user->habits()
-            ->whereNotNull('reminder_time')
-            ->exists();
+        // Implementation for custom notifications
+        Notification::send($user, new \App\Notifications\CustomNotification($title, $message));
+    }
+
+    /**
+     * Schedule notification for later
+     */
+    public function scheduleNotification(User $user, string $type, \DateTime $scheduledFor): void
+    {
+        // Store scheduled notification in database
+        // Will be processed by a job
     }
 }

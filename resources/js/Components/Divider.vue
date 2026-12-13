@@ -1,6 +1,6 @@
 <template>
-    <div :class="['divider', { 'divider--vertical': vertical }]">
-        <span v-if="$slots.default" class="divider__label">
+    <div :class="['divider', `divider--${orientation}`, { 'divider--with-text': $slots.default }]">
+        <span v-if="$slots.default" class="divider__text">
             <slot />
         </span>
     </div>
@@ -8,9 +8,10 @@
 
 <script setup>
 defineProps({
-    vertical: {
-        type: Boolean,
-        default: false,
+    orientation: {
+        type: String,
+        default: 'horizontal',
+        validator: (value) => ['horizontal', 'vertical'].includes(value),
     },
 });
 </script>
@@ -19,26 +20,31 @@ defineProps({
 .divider {
     display: flex;
     align-items: center;
+    color: var(--text-soft);
+}
+
+.divider--horizontal {
     width: 100%;
     margin: 1.5rem 0;
 }
 
-.divider::before,
-.divider::after {
+.divider--horizontal::before,
+.divider--horizontal::after {
     content: '';
     flex: 1;
     height: 1px;
     background: var(--border);
 }
 
-.divider__label {
-    padding: 0 1rem;
-    color: var(--text-soft);
-    font-size: 0.875rem;
+.divider--horizontal.divider--with-text::before {
+    margin-right: 1rem;
+}
+
+.divider--horizontal.divider--with-text::after {
+    margin-left: 1rem;
 }
 
 .divider--vertical {
-    width: auto;
     height: 100%;
     flex-direction: column;
     margin: 0 1.5rem;
@@ -46,11 +52,22 @@ defineProps({
 
 .divider--vertical::before,
 .divider--vertical::after {
+    content: '';
+    flex: 1;
     width: 1px;
-    height: auto;
+    background: var(--border);
 }
 
-.divider--vertical .divider__label {
-    padding: 1rem 0;
+.divider--vertical.divider--with-text::before {
+    margin-bottom: 1rem;
+}
+
+.divider--vertical.divider--with-text::after {
+    margin-top: 1rem;
+}
+
+.divider__text {
+    font-size: 0.875rem;
+    white-space: nowrap;
 }
 </style>

@@ -10,6 +10,7 @@ export function useClipboard() {
             copied.value = true;
             error.value = null;
 
+            // Reset copied state after 2 seconds
             setTimeout(() => {
                 copied.value = false;
             }, 2000);
