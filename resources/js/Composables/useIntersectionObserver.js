@@ -1,15 +1,9 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 
-export function useIntersectionObserver(options = {}) {
+export function useIntersectionObserver(callback, options = {}) {
     const target = ref(null);
     const isIntersecting = ref(false);
     let observer = null;
-
-    const defaultOptions = {
-        threshold: 0.1,
-        rootMargin: '0px',
-        ...options,
-    };
 
     onMounted(() => {
         if (!target.value) return;
@@ -17,15 +11,22 @@ export function useIntersectionObserver(options = {}) {
         observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 isIntersecting.value = entry.isIntersecting;
+                
+                if (entry.isIntersecting && callback) {
+                    callback(entry);
+                }
             });
-        }, defaultOptions);
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px',
+            ...options,
+        });
 
         observer.observe(target.value);
     });
 
     onUnmounted(() => {
-        if (observer && target.value) {
-            observer.unobserve(target.value);
+        if (observer) {
             observer.disconnect();
         }
     });
