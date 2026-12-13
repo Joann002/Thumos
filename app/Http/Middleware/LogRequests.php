@@ -11,6 +11,8 @@ class LogRequests
 {
     /**
      * Handle an incoming request.
+     *
+     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -23,10 +25,10 @@ class LogRequests
         Log::info('Request processed', [
             'method' => $request->method(),
             'url' => $request->fullUrl(),
-            'ip' => $request->ip(),
-            'user_id' => $request->user()?->id,
-            'status' => $response->getStatusCode(),
+            'status' => $response->status(),
             'duration' => round($duration * 1000, 2) . 'ms',
+            'ip' => $request->ip(),
+            'user_id' => auth()->id(),
         ]);
 
         return $response;
