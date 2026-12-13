@@ -1,8 +1,14 @@
 <template>
     <div class="empty-state">
-        <div v-if="icon" class="empty-state__icon" v-html="icon"></div>
+        <div class="empty-state__icon">
+            <slot name="icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 11H7a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2v-2m-6-9h6a2 2 0 012 2v6a2 2 0 01-2 2h-6a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </slot>
+        </div>
         <h3 class="empty-state__title">{{ title }}</h3>
-        <p v-if="description" class="empty-state__description">{{ description }}</p>
+        <p class="empty-state__description">{{ description }}</p>
         <div v-if="$slots.action" class="empty-state__action">
             <slot name="action" />
         </div>
@@ -11,17 +17,13 @@
 
 <script setup>
 defineProps({
-    icon: {
-        type: String,
-        default: null,
-    },
     title: {
         type: String,
         required: true,
     },
     description: {
         type: String,
-        default: null,
+        default: '',
     },
 });
 </script>
@@ -32,14 +34,13 @@ defineProps({
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 3rem 1rem;
+    padding: 3rem 1.5rem;
     text-align: center;
 }
 
 .empty-state__icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-    opacity: 0.5;
+    color: var(--text-soft);
+    margin-bottom: 1.5rem;
 }
 
 .empty-state__title {
@@ -51,8 +52,11 @@ defineProps({
 
 .empty-state__description {
     color: var(--text-soft);
-    font-size: 0.95rem;
     max-width: 400px;
     margin-bottom: 1.5rem;
+}
+
+.empty-state__action {
+    margin-top: 1rem;
 }
 </style>
