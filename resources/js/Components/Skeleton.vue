@@ -1,60 +1,62 @@
 <template>
-    <div :class="['skeleton', typeClass]" :style="style"></div>
+    <div :class="['skeleton', `skeleton--${variant}`, { 'skeleton--animated': animated }]" :style="style" />
 </template>
 
 <script setup>
 import { computed } from 'vue';
 
 const props = defineProps({
-    type: {
+    variant: {
         type: String,
-        default: 'text',
-        validator: (value) => ['text', 'circle', 'rect'].includes(value),
+        default: 'rect',
+        validator: (value) => ['rect', 'circle', 'text'].includes(value),
     },
     width: {
-        type: String,
-        default: null,
+        type: [String, Number],
+        default: '100%',
     },
     height: {
-        type: String,
-        default: null,
+        type: [String, Number],
+        default: '20px',
+    },
+    animated: {
+        type: Boolean,
+        default: true,
     },
 });
 
-const typeClass = computed(() => `skeleton--${props.type}`);
-
 const style = computed(() => ({
-    width: props.width,
-    height: props.height,
+    width: typeof props.width === 'number' ? `${props.width}px` : props.width,
+    height: typeof props.height === 'number' ? `${props.height}px` : props.height,
 }));
 </script>
 
 <style scoped>
 .skeleton {
-    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
-    background-size: 200% 100%;
-    animation: loading 1.5s ease-in-out infinite;
-}
-
-.skeleton--text {
-    height: 1rem;
-    border-radius: 4px;
-    margin-bottom: 0.5rem;
+    background: var(--surface-2);
+    border-radius: var(--radius);
 }
 
 .skeleton--circle {
     border-radius: 50%;
-    width: 40px;
-    height: 40px;
 }
 
-.skeleton--rect {
-    border-radius: var(--radius);
-    width: 100%;
-    height: 200px;
+.skeleton--text {
+    border-radius: 4px;
 }
 
-@keyframes loading {
+.skeleton--animated {
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+    background: linear-gradient(
+        90deg,
+        var(--surface-2) 0%,
+        var(--surface-3) 50%,
+        var(--surface-2) 100%
+    );
+    background-size: 200% 100%;
+}
+
+@keyframes skeleton-loading {
     0% {
         background-position: 200% 0;
     }
