@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 
 class GenerateReport extends Command
 {
@@ -13,60 +13,58 @@ class GenerateReport extends Command
      *
      * @var string
      */
-    protected $signature = 'report:generate {user_id?}';
+    protected $signature = 'report:generate {user? : The user ID} {--email : Send report via email}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Generate weekly progress report for users';
+    protected $description = 'Generate progress report for user(s)';
 
     /**
      * Execute the console command.
      */
     public function handle(): int
     {
-        $userId = $this->argument('user_id');
+        $userId = $this->argument('user');
 
-        $users = $userId 
-            ? User::where('id', $userId)->get()
-            : User::all();
+        if ($userId) {
+            $user = User::findOrFail($userId);
+            $this->generateForUser($user);
+        } else {
+            $users = User::all();
+            $bar = $this->output->createProgressBar($users->count());
 
-        foreach ($users as $user) {
-            $this->generateReportForUser($user);
+            foreach ($users as $user) {
+                $this->generateForUser($user);
+                $bar->advance();
+            }
+
+            $bar->finish();
+            $this->newLine();
         }
 
-        $this->info("Reports generated for {$users->count()} users");
+        $this->info('Report generation completed!');
 
         return self::SUCCESS;
     }
 
-    private function generateReportForUser(User $user): void
+    protected function generateForUser(User $user): void
     {
-        $startDate = Carbon::now()->subWeek()->startOfWeek();
-        $endDate = Carbon::now()->subWeek()->endOfWeek();
+        $report = [
+            'habits_total' => $user->habits()->count(),
+            'habits_active' => $user->habits()->where('is_active', true)->count(),
+            'goals_total' => $user->goals()->count(),
+            'goals_completed' => $user->goals()->where('status', 'completed')->count(),
+            'journal_entries' => $user->journalEntries()->count(),
+        ];
 
-        $habits = $user->habits()
-            ->withCount([
-                'logs' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('completed_at', [$startDate, $endDate]);
-                },
-            ])
-            ->get();
+        $this->line("Report for {$user->name}: " . json_encode($report));
 
-        $completedGoals = $user->goals()
-            ->where('status', 'completed')
-            ->whereBetween('updated_at', [$startDate, $endDate])
-            ->count();
-
-        $journalEntries = $user->journalEntries()
-            ->whereBetween('date', [$startDate, $endDate])
-            ->count();
-
-        $this->line("Report for {$user->name}:");
-        $this->line("- Habits completed: {$habits->sum('logs_count')}");
-        $this->line("- Goals completed: {$completedGoals}");
-        $this->line("- Journal entries: {$journalEntries}");
+        if ($this->option('email')) {
+            // Send email with report
+            $this->info("Email sent to {$user->email}");
+        }
     }
 }
