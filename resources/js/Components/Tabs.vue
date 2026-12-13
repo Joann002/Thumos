@@ -4,39 +4,40 @@
             <button
                 v-for="(tab, index) in tabs"
                 :key="index"
-                :class="['tabs__button', { 'tabs__button--active': modelValue === index }]"
-                @click="$emit('update:modelValue', index)"
+                :class="['tabs__button', { 'tabs__button--active': activeTab === index }]"
+                @click="activeTab = index"
             >
-                {{ tab }}
+                {{ tab.label }}
             </button>
         </div>
         <div class="tabs__content">
-            <slot />
+            <slot :name="`tab-${activeTab}`" />
         </div>
     </div>
 </template>
 
 <script setup>
-defineProps({
+import { ref } from 'vue';
+
+const props = defineProps({
     tabs: {
         type: Array,
         required: true,
     },
-    modelValue: {
+    defaultTab: {
         type: Number,
         default: 0,
     },
 });
 
-defineEmits(['update:modelValue']);
+const activeTab = ref(props.defaultTab);
 </script>
 
 <style scoped>
 .tabs__header {
     display: flex;
-    gap: 0.5rem;
     border-bottom: 2px solid var(--border);
-    margin-bottom: 1.5rem;
+    gap: 0.5rem;
 }
 
 .tabs__button {
@@ -44,7 +45,6 @@ defineEmits(['update:modelValue']);
     background: none;
     border: none;
     color: var(--text-soft);
-    font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
     position: relative;
@@ -67,5 +67,9 @@ defineEmits(['update:modelValue']);
     right: 0;
     height: 2px;
     background: var(--primary);
+}
+
+.tabs__content {
+    padding: 1.5rem 0;
 }
 </style>
