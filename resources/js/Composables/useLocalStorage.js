@@ -1,38 +1,26 @@
 import { ref, watch } from 'vue';
 
-export function useLocalStorage(key, defaultValue = null) {
+export function useLocalStorage(key, defaultValue) {
     const data = ref(defaultValue);
 
-    // Load initial value
+    // Load from localStorage
     const stored = localStorage.getItem(key);
-    if (stored !== null) {
+    if (stored) {
         try {
             data.value = JSON.parse(stored);
         } catch (e) {
-            console.warn(`Failed to parse localStorage key "${key}":`, e);
+            console.error('Failed to parse localStorage item:', e);
         }
     }
 
-    // Watch for changes and persist
+    // Watch for changes and save to localStorage
     watch(
         data,
         (newValue) => {
-            if (newValue === null) {
-                localStorage.removeItem(key);
-            } else {
-                localStorage.setItem(key, JSON.stringify(newValue));
-            }
+            localStorage.setItem(key, JSON.stringify(newValue));
         },
         { deep: true }
     );
 
-    const remove = () => {
-        localStorage.removeItem(key);
-        data.value = defaultValue;
-    };
-
-    return {
-        data,
-        remove,
-    };
+    return data;
 }
