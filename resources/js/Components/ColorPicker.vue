@@ -1,90 +1,128 @@
 <template>
     <div class="color-picker">
-        <label v-if="label" class="color-picker__label">{{ label }}</label>
-        <div class="color-picker__container">
-            <button
-                v-for="color in colors"
-                :key="color"
-                type="button"
-                @click="$emit('update:modelValue', color)"
-                :class="['color-picker__swatch', { 'color-picker__swatch--active': modelValue === color }]"
-                :style="{ backgroundColor: color }"
-            >
-                <svg v-if="modelValue === color" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M13 4L6 11L3 8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </button>
+        <div class="color-picker__preview" :style="{ backgroundColor: modelValue }" @click="showPicker = !showPicker">
+            <span class="color-picker__value">{{ modelValue }}</span>
         </div>
+        <Transition name="fade">
+            <div v-if="showPicker" class="color-picker__palette">
+                <button
+                    v-for="color in colors"
+                    :key="color"
+                    type="button"
+                    class="color-picker__swatch"
+                    :style="{ backgroundColor: color }"
+                    :class="{ 'color-picker__swatch--selected': color === modelValue }"
+                    @click="selectColor(color)"
+                />
+                <input
+                    v-model="customColor"
+                    type="color"
+                    class="color-picker__input"
+                    @input="selectColor(customColor)"
+                />
+            </div>
+        </Transition>
     </div>
 </template>
 
 <script setup>
-defineProps({
+import { ref } from 'vue';
+
+const props = defineProps({
     modelValue: {
         type: String,
-        default: '#6366f1',
-    },
-    label: {
-        type: String,
-        default: '',
+        default: '#3b82f6',
     },
     colors: {
         type: Array,
         default: () => [
-            '#6366f1', // indigo
-            '#8b5cf6', // purple
-            '#ec4899', // pink
-            '#ef4444', // red
-            '#f59e0b', // amber
-            '#10b981', // green
-            '#14b8a6', // teal
-            '#06b6d4', // cyan
-            '#3b82f6', // blue
-            '#6b7280', // gray
+            '#ef4444', '#f59e0b', '#10b981', '#3b82f6', 
+            '#6366f1', '#8b5cf6', '#ec4899', '#14b8a6',
         ],
     },
 });
 
-defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue']);
+
+const showPicker = ref(false);
+const customColor = ref(props.modelValue);
+
+const selectColor = (color) => {
+    emit('update:modelValue', color);
+    showPicker.value = false;
+};
 </script>
 
 <style scoped>
 .color-picker {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    position: relative;
 }
 
-.color-picker__label {
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--text);
-}
-
-.color-picker__container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.color-picker__swatch {
-    width: 36px;
-    height: 36px;
-    border: 2px solid transparent;
-    border-radius: 8px;
+.color-picker__preview {
+    width: 100%;
+    height: 40px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
     cursor: pointer;
-    transition: all 0.15s ease;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.color-picker__value {
+    color: white;
+    font-size: 0.875rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.color-picker__palette {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    z-index: 10;
+}
+
+.color-picker__swatch {
+    width: 40px;
+    height: 40px;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: transform 0.2s ease;
 }
 
 .color-picker__swatch:hover {
     transform: scale(1.1);
 }
 
-.color-picker__swatch--active {
+.color-picker__swatch--selected {
     border-color: var(--text);
-    transform: scale(1.1);
+}
+
+.color-picker__input {
+    grid-column: span 4;
+    width: 100%;
+    height: 40px;
+    border: none;
+    cursor: pointer;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
 </style>

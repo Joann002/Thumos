@@ -1,5 +1,5 @@
 /**
- * LocalStorage wrapper with JSON support
+ * Storage utility functions
  */
 
 export const storage = {
@@ -7,7 +7,8 @@ export const storage = {
         try {
             const item = localStorage.getItem(key);
             return item ? JSON.parse(item) : defaultValue;
-        } catch {
+        } catch (error) {
+            console.error('Error reading from localStorage:', error);
             return defaultValue;
         }
     },
@@ -16,33 +17,52 @@ export const storage = {
         try {
             localStorage.setItem(key, JSON.stringify(value));
             return true;
-        } catch {
+        } catch (error) {
+            console.error('Error writing to localStorage:', error);
             return false;
         }
     },
 
     remove(key) {
-        localStorage.removeItem(key);
+        try {
+            localStorage.removeItem(key);
+            return true;
+        } catch (error) {
+            console.error('Error removing from localStorage:', error);
+            return false;
+        }
     },
 
     clear() {
-        localStorage.clear();
+        try {
+            localStorage.clear();
+            return true;
+        } catch (error) {
+            console.error('Error clearing localStorage:', error);
+            return false;
+        }
     },
 
     has(key) {
         return localStorage.getItem(key) !== null;
     },
+
+    keys() {
+        return Object.keys(localStorage);
+    },
+
+    size() {
+        return localStorage.length;
+    },
 };
 
-/**
- * SessionStorage wrapper
- */
 export const sessionStorage = {
     get(key, defaultValue = null) {
         try {
             const item = window.sessionStorage.getItem(key);
             return item ? JSON.parse(item) : defaultValue;
-        } catch {
+        } catch (error) {
+            console.error('Error reading from sessionStorage:', error);
             return defaultValue;
         }
     },
@@ -51,16 +71,29 @@ export const sessionStorage = {
         try {
             window.sessionStorage.setItem(key, JSON.stringify(value));
             return true;
-        } catch {
+        } catch (error) {
+            console.error('Error writing to sessionStorage:', error);
             return false;
         }
     },
 
     remove(key) {
-        window.sessionStorage.removeItem(key);
+        try {
+            window.sessionStorage.removeItem(key);
+            return true;
+        } catch (error) {
+            console.error('Error removing from sessionStorage:', error);
+            return false;
+        }
     },
 
     clear() {
-        window.sessionStorage.clear();
+        try {
+            window.sessionStorage.clear();
+            return true;
+        } catch (error) {
+            console.error('Error clearing sessionStorage:', error);
+            return false;
+        }
     },
 };
