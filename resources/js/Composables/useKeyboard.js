@@ -1,34 +1,40 @@
 import { onMounted, onUnmounted } from 'vue';
 
-export function useKeyboard(key, handler, options = {}) {
-    const { ctrl = false, shift = false, alt = false } = options;
+export function useKeyboard(handlers = {}) {
+    const handleKeydown = (event) => {
+        const key = event.key.toLowerCase();
+        const ctrl = event.ctrlKey || event.metaKey;
+        const shift = event.shiftKey;
+        const alt = event.altKey;
 
-    const onKeyDown = (event) => {
-        const matches =
-            event.key.toLowerCase() === key.toLowerCase() &&
-            (!ctrl || event.ctrlKey) &&
-            (!shift || event.shiftKey) &&
-            (!alt || event.altKey);
+        // Build key combination string
+        let combo = '';
+        if (ctrl) combo += 'ctrl+';
+        if (shift) combo += 'shift+';
+        if (alt) combo += 'alt+';
+        combo += key;
 
-        if (matches) {
+        // Execute handler if exists
+        if (handlers[combo]) {
             event.preventDefault();
-            handler(event);
+            handlers[combo](event);
+        }
+
+        // Also check for simple key
+        if (handlers[key] && !ctrl && !shift && !alt) {
+            handlers[key](event);
         }
     };
 
     onMounted(() => {
-        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keydown', handleKeydown);
     });
 
     onUnmounted(() => {
-        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keydown', handleKeydown);
     });
-}
 
-export function useEscape(handler) {
-    useKeyboard('Escape', handler);
-}
-
-export function useEnter(handler) {
-    useKeyboard('Enter', handler);
+    return {
+        handlers,
+    };
 }
