@@ -11,20 +11,24 @@ class StoreHabitRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'frequency' => ['required', 'in:daily,weekly'],
-            'days_of_week' => ['required_if:frequency,weekly', 'nullable', 'array', 'min:1', 'max:7'],
-            'days_of_week.*' => ['required', 'integer', 'between:1,7', 'distinct'],
-            'color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'frequency' => ['required', 'in:daily,weekly,monthly'],
+            'target_days' => ['nullable', 'array'],
+            'target_days.*' => ['integer', 'between:0,6'],
+            'reminder_time' => ['nullable', 'date_format:H:i'],
+            'is_active' => ['boolean'],
         ];
     }
 
@@ -34,24 +38,10 @@ class StoreHabitRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Le nom de l\'habitude est obligatoire.',
-            'frequency.required' => 'La fréquence est obligatoire.',
-            'frequency.in' => 'La fréquence doit être quotidienne ou hebdomadaire.',
-            'color.regex' => 'La couleur doit être un code hexadécimal valide.',
-            'days_of_week.required_if' => 'Choisis au moins un jour pour une habitude hebdomadaire.',
-            'days_of_week.*.distinct' => 'Chaque jour ne peut être sélectionné qu’une fois.',
+            'name.required' => 'Please provide a name for your habit.',
+            'frequency.required' => 'Please select how often you want to track this habit.',
+            'frequency.in' => 'Frequency must be daily, weekly, or monthly.',
+            'target_days.*.between' => 'Target days must be between 0 (Sunday) and 6 (Saturday).',
         ];
-    }
-
-    protected function prepareForValidation(): void
-    {
-        if ($this->input('frequency') === 'daily') {
-            $this->merge(['days_of_week' => null]);
-        } elseif (is_array($this->input('days_of_week'))) {
-            $this->merge(['days_of_week' => array_map(
-                fn ($day) => is_string($day) && preg_match('/^[1-7]$/D', $day) ? (int) $day : $day,
-                $this->input('days_of_week'),
-            )]);
-        }
     }
 }
