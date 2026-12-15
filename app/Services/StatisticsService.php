@@ -4,90 +4,112 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class StatisticsService
 {
     /**
-     * Get user statistics for a date range
+     * Get user dashboard statistics
      */
-    public function getUserStatistics(User $user, Carbon $startDate, Carbon $endDate): array
+    public function getDashboardStats(User $user): array
     {
         return [
-            'habits' => $this->getHabitStatistics($user, $startDate, $endDate),
-            'goals' => $this->getGoalStatistics($user, $startDate, $endDate),
-            'journal' => $this->getJournalStatistics($user, $startDate, $endDate),
+            'habits' => $this->getHabitStats($user),
+            'goals' => $this->getGoalStats($user),
+            'journal' => $this->getJournalStats($user),
+            'streaks' => $this->getStreakStats($user),
         ];
     }
 
     /**
-     * Get habit-related statistics
+     * Get habit statistics
      */
-    private function getHabitStatistics(User $user, Carbon $startDate, Carbon $endDate): array
+    protected function getHabitStats(User $user): array
     {
         $habits = $user->habits;
-        $totalCompletions = $user->habitLogs()
-            ->whereBetween('completed_at', [$startDate, $endDate])
-            ->count();
 
         return [
-            'total_habits' => $habits->count(),
-            'active_habits' => $habits->count(),
-            'total_completions' => $totalCompletions,
-            'average_streak' => $habits->avg('current_streak') ?? 0,
+            'total' => $habits->count(),
+            'active' => $habits->where('is_active', true)->count(),
+            'completed_today' => $user->habitLogs()
+                ->whereDate('logged_at', Carbon::today())
+                ->distinct('habit_id')
+                ->count(),
+            'completion_rate' => $this->calculateHabitCompletionRate($user),
         ];
     }
 
     /**
-     * Get goal-related statistics
+     * Get goal statistics
      */
-    private function getGoalStatistics(User $user, Carbon $startDate, Carbon $endDate): array
+    protected function getGoalStats(User $user): array
     {
         $goals = $user->goals;
 
         return [
-            'total_goals' => $goals->count(),
-            'active_goals' => $goals->where('status', 'active')->count(),
-            'completed_goals' => $goals->where('status', 'completed')->count(),
+            'total' => $goals->count(),
+            'completed' => $goals->where('status', 'completed')->count(),
+            'in_progress' => $goals->where('status', 'in_progress')->count(),
+            'pending' => $goals->where('status', 'pending')->count(),
             'completion_rate' => $goals->count() > 0 
-                ? ($goals->where('status', 'completed')->count() / $goals->count()) * 100
+                ? round(($goals->where('status', 'completed')->count() / $goals->count()) * 100, 2)
                 : 0,
         ];
     }
 
     /**
-     * Get journal-related statistics
+     * Get journal statistics
      */
-    private function getJournalStatistics(User $user, Carbon $startDate, Carbon $endDate): array
+    protected function getJournalStats(User $user): array
     {
-        $entries = $user->journalEntries()
-            ->whereBetween('date', [$startDate, $endDate])
-            ->get();
-
         return [
-            'total_entries' => $entries->count(),
-            'entries_this_period' => $entries->count(),
-            'average_mood' => $this->calculateAverageMoodScore($entries),
+            'total_entries' => $user->journalEntries()->count(),
+            'this_month' => $user->journalEntries()
+                ->whereMonth('entry_date', Carbon::now()->month)
+                ->count(),
+            'this_week' => $user->journalEntries()
+                ->whereBetween('entry_date', [
+                    Carbon::now()->startOfWeek(),
+                    Carbon::now()->endOfWeek()
+                ])
+                ->count(),
         ];
     }
 
     /**
-     * Calculate average mood score
+     * Get streak statistics
      */
-    private function calculateAverageMoodScore($entries): float
+    protected function getStreakStats(User $user): array
     {
-        if ($entries->isEmpty()) {
-            return 0;
+        $habits = $user->habits()->where('is_active', true)->get();
+        $streaks = [];
+
+        foreach ($habits as $habit) {
+            $streaks[$habit->id] = app(StreakCalculator::class)->calculate($habit);
         }
 
-        $scores = [
-            'excellent' => 5,
-            'good' => 4,
-            'neutral' => 3,
-            'bad' => 2,
-            'terrible' => 1,
+        return [
+            'longest' => !empty($streaks) ? max($streaks) : 0,
+            'average' => !empty($streaks) ? round(array_sum($streaks) / count($streaks), 1) : 0,
+            'by_habit' => $streaks,
         ];
+    }
 
-        $total = $entries->sum(fn($entry) => $scores[$entry->mood] ?? 0);
-        return round($total / $entries->count(), 2);
+    /**
+     * Calculate habit completion rate for the last 30 days
+     */
+    protected function calculateHabitCompletionRate(User $user): float
+    {
+        $days = 30;
+        $habits = $user->habits()->where('is_active', true)->count();
+        
+        if ($habits === 0) return 0;
+
+        $expectedLogs = $habits * $days;
+        $actualLogs = $user->habitLogs()
+            ->where('logged_at', '>=', Carbon::now()->subDays($days))
+            ->count();
+
+        return round(($actualLogs / $expectedLogs) * 100, 2);
     }
 }
