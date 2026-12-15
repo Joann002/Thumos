@@ -1,28 +1,32 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 
-export function useInterval(callback, delay) {
+export function useInterval(callback, delay = 1000) {
+    const intervalId = ref(null);
     const isActive = ref(false);
-    let intervalId = null;
 
     const start = () => {
-        if (!isActive.value) {
-            isActive.value = true;
-            intervalId = setInterval(callback, delay);
-        }
+        if (isActive.value) return;
+        
+        isActive.value = true;
+        intervalId.value = setInterval(callback, delay);
     };
 
     const stop = () => {
-        if (isActive.value) {
-            isActive.value = false;
-            clearInterval(intervalId);
-            intervalId = null;
-        }
+        if (!isActive.value) return;
+        
+        clearInterval(intervalId.value);
+        intervalId.value = null;
+        isActive.value = false;
     };
 
-    const restart = () => {
+    const reset = () => {
         stop();
         start();
     };
+
+    onMounted(() => {
+        start();
+    });
 
     onUnmounted(() => {
         stop();
@@ -32,6 +36,6 @@ export function useInterval(callback, delay) {
         isActive,
         start,
         stop,
-        restart,
+        reset,
     };
 }
