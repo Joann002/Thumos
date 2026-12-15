@@ -4,34 +4,36 @@ namespace App\Http\Controllers;
 
 use App\Services\StatisticsService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
-use Inertia\Response;
 
 class StatisticsController extends Controller
 {
-    public function __construct(
-        private StatisticsService $statisticsService
-    ) {}
+    protected StatisticsService $statisticsService;
+
+    public function __construct(StatisticsService $statisticsService)
+    {
+        $this->statisticsService = $statisticsService;
+    }
 
     /**
      * Display statistics page
      */
-    public function index(Request $request): Response
+    public function index(Request $request)
     {
-        $period = $request->query('period', '30');
-        $startDate = Carbon::now()->subDays((int)$period);
-        $endDate = Carbon::now();
-
-        $statistics = $this->statisticsService->getUserStatistics(
-            $request->user(),
-            $startDate,
-            $endDate
-        );
+        $stats = $this->statisticsService->getDashboardStats($request->user());
 
         return Inertia::render('Statistics/Index', [
-            'statistics' => $statistics,
-            'period' => $period,
+            'statistics' => $stats,
         ]);
+    }
+
+    /**
+     * Get statistics as JSON
+     */
+    public function data(Request $request)
+    {
+        $stats = $this->statisticsService->getDashboardStats($request->user());
+
+        return response()->json($stats);
     }
 }
