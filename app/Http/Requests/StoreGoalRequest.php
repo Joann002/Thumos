@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Goal;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreGoalRequest extends FormRequest
 {
@@ -13,20 +11,22 @@ class StoreGoalRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'category' => ['nullable', 'string', 'max:100'],
-            'target_date' => ['nullable', 'date_format:Y-m-d'],
-            'status' => ['required', Rule::in(Goal::STATUSES)],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'category' => ['required', 'string', 'max:50'],
+            'deadline' => ['nullable', 'date', 'after:today'],
+            'status' => ['in:pending,in_progress,completed,cancelled'],
         ];
     }
 
@@ -36,9 +36,9 @@ class StoreGoalRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => 'Le titre de l\'objectif est obligatoire.',
-            'title.max' => 'Le titre ne peut pas dépasser 255 caractères.',
-            'target_date.after_or_equal' => 'La date cible ne peut pas être dans le passé.',
+            'name.required' => 'Please provide a name for your goal.',
+            'category.required' => 'Please select a category for your goal.',
+            'deadline.after' => 'The deadline must be a future date.',
         ];
     }
 }
