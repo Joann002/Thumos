@@ -4,17 +4,25 @@
             v-for="star in max"
             :key="star"
             type="button"
-            :class="['rating__star', { 'rating__star--active': star <= modelValue }]"
-            @click="$emit('update:modelValue', star)"
-            :disabled="disabled"
+            :class="['rating__star', { 'rating__star--filled': star <= currentValue }]"
+            @click="rate(star)"
+            @mouseenter="hover(star)"
+            @mouseleave="hover(0)"
+            :disabled="readonly"
         >
-            ★
+            <Icon :name="star <= (hoverValue || currentValue) ? 'star-filled' : 'star'" />
         </button>
+        <span v-if="showLabel" class="rating__label">
+            {{ currentValue }} / {{ max }}
+        </span>
     </div>
 </template>
 
 <script setup>
-defineProps({
+import { ref } from 'vue';
+import Icon from './Icon.vue';
+
+const props = defineProps({
     modelValue: {
         type: Number,
         default: 0,
@@ -23,41 +31,66 @@ defineProps({
         type: Number,
         default: 5,
     },
-    disabled: {
+    readonly: {
+        type: Boolean,
+        default: false,
+    },
+    showLabel: {
         type: Boolean,
         default: false,
     },
 });
 
-defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'change']);
+
+const currentValue = ref(props.modelValue);
+const hoverValue = ref(0);
+
+const rate = (value) => {
+    if (props.readonly) return;
+    
+    currentValue.value = value;
+    emit('update:modelValue', value);
+    emit('change', value);
+};
+
+const hover = (value) => {
+    if (props.readonly) return;
+    hoverValue.value = value;
+};
 </script>
 
 <style scoped>
 .rating {
     display: inline-flex;
+    align-items: center;
     gap: 0.25rem;
 }
 
 .rating__star {
+    padding: 0.25rem;
     background: none;
     border: none;
-    font-size: 1.5rem;
-    color: var(--border);
+    color: var(--text-soft);
     cursor: pointer;
-    transition: color 0.15s ease;
-    padding: 0;
+    transition: color 0.2s ease;
 }
 
 .rating__star:not(:disabled):hover {
     color: var(--warning);
 }
 
-.rating__star--active {
+.rating__star--filled {
     color: var(--warning);
 }
 
 .rating__star:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
+    cursor: default;
+}
+
+.rating__label {
+    margin-left: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-soft);
 }
 </style>
