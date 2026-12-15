@@ -8,11 +8,27 @@ use App\Models\User;
 class HabitPolicy
 {
     /**
+     * Determine whether the user can view any models.
+     */
+    public function viewAny(User $user): bool
+    {
+        return true;
+    }
+
+    /**
      * Determine whether the user can view the model.
      */
     public function view(User $user, Habit $habit): bool
     {
-        return $habit->user_id === $user->id;
+        return $user->id === $habit->user_id;
+    }
+
+    /**
+     * Determine whether the user can create models.
+     */
+    public function create(User $user): bool
+    {
+        return true;
     }
 
     /**
@@ -20,7 +36,7 @@ class HabitPolicy
      */
     public function update(User $user, Habit $habit): bool
     {
-        return $habit->user_id === $user->id;
+        return $user->id === $habit->user_id;
     }
 
     /**
@@ -28,6 +44,22 @@ class HabitPolicy
      */
     public function delete(User $user, Habit $habit): bool
     {
-        return $habit->user_id === $user->id;
+        return $user->id === $habit->user_id;
+    }
+
+    /**
+     * Determine whether the user can restore the model.
+     */
+    public function restore(User $user, Habit $habit): bool
+    {
+        return $user->id === $habit->user_id;
+    }
+
+    /**
+     * Determine whether the user can permanently delete the model.
+     */
+    public function forceDelete(User $user, Habit $habit): bool
+    {
+        return $user->id === $habit->user_id;
     }
 }
