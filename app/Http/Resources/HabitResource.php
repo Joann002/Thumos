@@ -18,15 +18,18 @@ class HabitResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
-            'icon' => $this->icon,
-            'color' => $this->color,
             'frequency' => $this->frequency,
+            'target_days' => $this->target_days,
             'reminder_time' => $this->reminder_time,
-            'current_streak' => $this->current_streak,
-            'longest_streak' => $this->longest_streak,
-            'total_completions' => $this->total_completions,
-            'created_at' => $this->created_at->toIso8601String(),
-            'logs' => HabitLogResource::collection($this->whenLoaded('logs')),
+            'is_active' => $this->is_active,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'current_streak' => $this->when(
+                $request->include_stats,
+                fn() => app(\App\Services\StreakCalculator::class)->calculate($this->resource)
+            ),
+            'logs_count' => $this->whenCounted('logs'),
+            'recent_logs' => $this->whenLoaded('logs', fn() => $this->logs->take(7)),
         ];
     }
 }
